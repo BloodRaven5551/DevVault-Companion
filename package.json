@@ -1,0 +1,28 @@
+{
+  "name": "devvault-companion",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BloodRaven5551/DevVault-Companion.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/BloodRaven5551/DevVault-Companion/issues"
+  },
+  "homepage": "https://github.com/BloodRaven5551/DevVault-Companion#readme",
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.7.1",
+    "@types/chrome": "^0.2.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.1.5"
+  }
+}
