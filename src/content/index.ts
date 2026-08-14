@@ -17,5 +17,4 @@ switch (hostname) {
 
     default:
         console.log("[DevVault] Unsupported website:", hostname);
-
 }

@@ -1,5 +1,8 @@
 import type { Provider } from "../../shared/Provider";
-import type { ProblemMetadata } from "../../shared/models/ProblemMetadata";
+import type { Problem } from "../../shared/models/Problem";
+
+import { extractMetadata } from "./extractMetadata";
+import { extractStatement } from "./extractStatement";
 
 export class CodeforcesProvider implements Provider {
 
@@ -7,40 +10,24 @@ export class CodeforcesProvider implements Provider {
 
         console.log("[DevVault] Codeforces provider initialized.");
 
-        const metadata = this.extractMetadata();
+        try {
+            const metadata = extractMetadata();
+            const statement = extractStatement();
 
-        console.log(metadata);
+            const problem: Problem = {
+                ...metadata,
+                statement
+            };
 
-    }
+            console.log("[DevVault] Problem:", problem);
 
-    extractMetadata(): ProblemMetadata {
+        } catch (error) {
 
-        const path = window.location.pathname;
+            console.error(
+                "[DevVault] Failed to extract problem:",
+                error
+            );
 
-        const match = path.match(/\/problemset\/problem\/(\d+)\/([A-Za-z0-9]+)/);
-
-        if (!match) {
-            throw new Error("Unable to determine problem from URL.");
         }
-
-        const titleElement =
-            document.querySelector(".title");
-
-        if (!titleElement) {
-            throw new Error("Problem title not found.");
-        }
-
-        const title =
-            titleElement.textContent!
-                .replace(/^\d+[A-Za-z0-9]*\.\s*/, "")
-                .trim();
-
-        return {
-            contestId: Number(match[1]),
-            problemIndex: match[2],
-            title
-        };
-
     }
-
 }
