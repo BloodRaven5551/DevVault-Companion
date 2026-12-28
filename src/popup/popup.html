@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevVault Companion</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div class="brand">
+          <span class="logo">DV</span>
+          <span class="brand-name">DevVault</span>
+        </div>
+        <span id="status-badge" class="status-badge status-checking">
+          <span class="status-dot"></span>
+          <span id="status-text">Checking...</span>
+        </span>
+      </header>
+
+      <section id="loading-view" class="panel muted">
+        Inspecting current tab...
+      </section>
+
+      <section id="empty-view" class="panel hidden">
+        <p class="empty-title">No problem detected</p>
+        <p id="empty-message" class="muted">
+          Open a Codeforces problem page to import it into DevVault.
+        </p>
+      </section>
+
+      <section id="problem-view" class="hidden">
+        <div class="card">
+          <div class="meta-row">
+            <span id="problem-id" class="provider-badge"></span>
+            <span id="problem-rating" class="rating-badge hidden"></span>
+          </div>
+          <h1 id="problem-title" class="problem-title"></h1>
+          <p id="problem-limits" class="limits"></p>
+          <div id="problem-tags" class="tags"></div>
+        </div>
+
+        <button id="import-button" class="btn-primary" type="button">
+          Import to DevVault
+        </button>
+
+        <div id="feedback" class="feedback hidden"></div>
+
+        <button id="open-button" class="btn-secondary hidden" type="button">
+          Open in DevVault
+        </button>
+      </section>
+    </main>
+
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>

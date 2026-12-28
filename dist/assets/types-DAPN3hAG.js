@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Czjbc987.js";var t,n,r=e((()=>{t=`http://127.0.0.1:3000`,n=`http://localhost:5173`}));export{n,r,t};

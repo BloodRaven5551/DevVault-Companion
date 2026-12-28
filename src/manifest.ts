@@ -5,7 +5,7 @@ const manifest: ManifestV3Export = {
 
     name: "DevVault Companion",
 
-    version: "0.1.0",
+    version: "0.2.0",
 
     description: "Bridge between DevVault and competitive programming websites.",
 
@@ -15,7 +15,8 @@ const manifest: ManifestV3Export = {
     ],
 
     host_permissions: [
-        "http://localhost:3000/*"
+        "http://localhost:3000/*",
+        "http://127.0.0.1:3000/*"
     ],
 
     action: {
@@ -23,7 +24,7 @@ const manifest: ManifestV3Export = {
     },
 
     background: {
-        service_worker: "src/background/index.ts",
+        service_worker: "src/background/serviceWorker.ts",
         type: "module"
     },
 
@@ -31,7 +32,9 @@ const manifest: ManifestV3Export = {
         {
             matches: [
                 "https://codeforces.com/problemset/problem/*",
-                "https://codeforces.com/contest/*/problem/*"
+                "https://codeforces.com/contest/*/problem/*",
+                "https://codeforces.com/group/*/contest/*/problem/*",
+                "https://codeforces.com/gym/*/problem/*"
             ],
 
             js: [

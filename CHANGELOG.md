@@ -5,6 +5,10 @@ All notable changes to DevVault Companion will be documented here.
 ## [Unreleased]
 
 ### Added
+- Background service worker bridge checking DevVault backend status and sending `POST /api/problems/import` requests to `http://127.0.0.1:3000`.
+- Typed extension message contracts in `src/shared/types.ts`.
+- On-demand `GET_EXTRACTED_PROBLEM` listener in content script.
+- Dark-mode popup UI showing backend online status, detected problem metadata/limits/tags, one-click Import/Re-sync button, feedback messages, and Open in DevVault button.
 - Standardized `ProblemMetadata`, `Example`, and `ExtractedProblem` data contract.
 - `domToMarkdown` helper preserving MathJax 2/3 LaTeX (`$...$` / `$$...$$`), raw `$$$...$$$` fallback, Markdown formatting, lists, tables, images, and `.test-example-line` sample inputs.
 - Structured Codeforces statement extraction (`timeLimit`, `memoryLimit`, `statement`, `input`, `output`, `examples`, `note`).
@@ -14,3 +18,7 @@ All notable changes to DevVault Companion will be documented here.
 ### Changed
 - Updated `Provider` interface to expose `name` and `extractProblem(): ExtractedProblem`.
 - Updated `CodeforcesProvider` to log structured `ExtractedProblem` objects.
+
+### Fixed
+- Renamed `src/background/index.ts` to `src/background/serviceWorker.ts` to avoid a `@crxjs/vite-plugin` / Vite 8 filename collision that made `service-worker-loader.js` import the content script instead of the background service worker.
+- Added `try/catch` error handling in `popup.ts` `checkStatus()` so the popup never stays stuck on `Checking...`.
