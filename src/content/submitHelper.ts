@@ -118,16 +118,52 @@ function matchesCurrentPage(handoff: PendingSubmitPayload): boolean {
     return false;
 }
 
+const CODEFORCES_LANG_PATTERNS: Record<string, RegExp[]> = {
+    cpp: [/GNU G\+\+20/i, /GNU G\+\+23/i, /GNU G\+\+17/i, /G\+\+/i],
+    c: [/GNU GCC C11/i, /GCC/i, /\bC\b/i],
+    python: [/Python 3/i, /Python/i],
+    pypy3: [/PyPy 3/i, /PyPy/i],
+    javascript: [/Node\.js/i, /JavaScript/i],
+    typescript: [/TypeScript/i, /Node\.js/i],
+    java: [/Java 21/i, /Java 17/i, /Java/i],
+    kotlin: [/Kotlin 1\.9/i, /Kotlin/i],
+    rust: [/Rust/i],
+    go: [/\bGo\b/i],
+    csharp: [/C#.*10/i, /C#.*8/i, /C#/i],
+    ruby: [/Ruby/i],
+    php: [/PHP/i],
+    perl: [/Perl/i],
+    dart: [/Dart/i],
+    haskell: [/Haskell/i]
+};
+
+const ATCODER_LANG_PATTERNS: Record<string, RegExp[]> = {
+    cpp: [/C\+\+\s*20.*gcc/i, /C\+\+\s*23.*gcc/i, /C\+\+\s*\(GCC/i, /C\+\+/i],
+    c: [/^C\s*\(gcc/i, /\bC\s*\(/i],
+    python: [/Python.*CPython/i, /Python 3/i, /Python/i],
+    pypy3: [/PyPy/i],
+    javascript: [/JavaScript.*Node/i, /Node\.js/i],
+    typescript: [/TypeScript/i],
+    java: [/Java.*OpenJDK/i, /Java/i],
+    kotlin: [/Kotlin/i],
+    rust: [/Rust/i],
+    go: [/\bGo\b/i],
+    csharp: [/C#/i],
+    ruby: [/Ruby/i],
+    php: [/PHP/i],
+    perl: [/Perl/i],
+    dart: [/Dart/i],
+    haskell: [/Haskell/i]
+};
+
 function fillCodeforcesSubmit(handoff: PendingSubmitPayload): void {
     const langSelect = document.querySelector<HTMLSelectElement>(
         'select[name="programTypeId"]'
     );
-    const chosenLang = selectPreferredOption(langSelect, [
-        /GNU G\+\+20/i,
-        /GNU G\+\+23/i,
-        /GNU G\+\+17/i,
-        /G\+\+/i
-    ]);
+    const patterns =
+        CODEFORCES_LANG_PATTERNS[handoff.language.toLowerCase()] ??
+        CODEFORCES_LANG_PATTERNS.cpp;
+    const chosenLang = selectPreferredOption(langSelect, patterns);
 
     const toggleCheckbox = document.querySelector<HTMLInputElement>(
         "#toggleEditorCheckbox"
@@ -175,12 +211,10 @@ function fillAtCoderSubmit(handoff: PendingSubmitPayload): void {
     const langSelect = document.querySelector<HTMLSelectElement>(
         'select[name="data.LanguageId"]'
     );
-    const chosenLang = selectPreferredOption(langSelect, [
-        /C\+\+\s*20.*gcc/i,
-        /C\+\+\s*23.*gcc/i,
-        /C\+\+\s*\(GCC/i,
-        /C\+\+/i
-    ]);
+    const patterns =
+        ATCODER_LANG_PATTERNS[handoff.language.toLowerCase()] ??
+        ATCODER_LANG_PATTERNS.cpp;
+    const chosenLang = selectPreferredOption(langSelect, patterns);
 
     const plainTextarea = document.querySelector<HTMLTextAreaElement>(
         'textarea[name="sourceCode"]'

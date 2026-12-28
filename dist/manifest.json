@@ -33,7 +33,7 @@
     },
     {
       "js": [
-        "assets/submitHelper.ts-CBFDUQEP.js"
+        "assets/submitHelper.ts-DJ7y-gOl.js"
       ],
       "matches": [
         "https://codeforces.com/problemset/submit*",
@@ -64,7 +64,7 @@
         "https://codeforces.com/*"
       ],
       "resources": [
-        "assets/submitHelper.ts-CBFDUQEP.js"
+        "assets/submitHelper.ts-DJ7y-gOl.js"
       ],
       "use_dynamic_url": false
     }

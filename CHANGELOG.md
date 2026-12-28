@@ -5,6 +5,7 @@ All notable changes to DevVault Companion will be documented here.
 ## [Unreleased]
 
 ### Added
+- Expanded `submitHelper.ts` language auto-selection to support all 16 DevVault languages on Codeforces and AtCoder.
 - Added `src/content/submitHelper.ts` to auto-fill Codeforces and AtCoder submit pages (selects C++20/23/17 compiler, populates solution source, highlights Submit button, shows status banner, and triggers delayed verdict sync after submit).
 - Added `GET_PENDING_SUBMIT`, `CLEAR_PENDING_SUBMIT`, and `SCHEDULE_VERDICT_SYNC` service worker handlers.
 - Added polite single-tab batch download queue worker (`START_QUEUE`, `STOP_QUEUE`, `GET_QUEUE_STATE`) in `serviceWorker.ts` with MathJax settle delay, retry logic, and automatic tab cleanup.
