@@ -24,5 +24,6 @@ All notable changes to DevVault Companion will be documented here.
 - Updated `CodeforcesProvider` to log structured `ExtractedProblem` objects.
 
 ### Fixed
+- Updated `AtCoderProvider` statement extractor to support Japanese-only and legacy AtCoder tasks (`問題文`, `制約`, `入力`, `出力`, `入力例 N`, `出力例 N`, full-width digits, `.part` sections, and safe fallback).
 - Renamed `src/background/index.ts` to `src/background/serviceWorker.ts` to avoid a `@crxjs/vite-plugin` / Vite 8 filename collision that made `service-worker-loader.js` import the content script instead of the background service worker.
 - Added `try/catch` error handling in `popup.ts` `checkStatus()` so the popup never stays stuck on `Checking...`.

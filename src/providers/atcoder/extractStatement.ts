@@ -14,10 +14,16 @@ export interface ExtractedAtCoderStatement {
     examples: Example[];
 }
 
+function normalizeFullWidthDigits(text: string): string {
+    return text.replace(/[０-９]/g, (ch) =>
+        String.fromCharCode(ch.charCodeAt(0) - 0xfee0)
+    );
+}
+
 function extractLimits(): { timeLimit?: string; memoryLimit?: string } {
     const paragraphs = Array.from(document.querySelectorAll("#main-container p"));
     const limitParagraph = paragraphs.find((p) =>
-        /Time Limit:/i.test(p.textContent ?? "")
+        /Time Limit:|実行時間制限:/i.test(p.textContent ?? "")
     );
 
     if (!limitParagraph) {
@@ -25,8 +31,12 @@ function extractLimits(): { timeLimit?: string; memoryLimit?: string } {
     }
 
     const text = (limitParagraph.textContent ?? "").replace(/\s+/g, " ");
-    const timeMatch = text.match(/Time Limit:\s*([^/]+?)(?:\s*\/|$)/i);
-    const memoryMatch = text.match(/Memory Limit:\s*([^/]+?)$/i);
+    const timeMatch = text.match(
+        /(?:Time Limit|実行時間制限):\s*([^/]+?)(?:\s*\/|$)/i
+    );
+    const memoryMatch = text.match(
+        /(?:Memory Limit|メモリ制限):\s*([^/]+?)$/i
+    );
 
     return {
         timeLimit: timeMatch?.[1].trim() || undefined,
@@ -40,15 +50,27 @@ function getSectionContent(section: Element): string {
     return elementToCleanMarkdown(clone, { wrapVarAsMath: true });
 }
 
-export function extractAtCoderStatement(): ExtractedAtCoderStatement {
-    const root =
-        document.querySelector("#task-statement .lang-en") ??
-        document.querySelector("#task-statement");
-
-    if (!root) {
-        throw new Error("[DevVault] AtCoder task statement not found.");
+function pickStatementRoot(): Element {
+    const en = document.querySelector("#task-statement .lang-en");
+    if (en && (en.textContent ?? "").trim().length > 0) {
+        return en;
     }
 
+    const ja = document.querySelector("#task-statement .lang-ja");
+    if (ja && (ja.textContent ?? "").trim().length > 0) {
+        return ja;
+    }
+
+    const root = document.querySelector("#task-statement");
+    if (root) {
+        return root;
+    }
+
+    throw new Error("[DevVault] AtCoder task statement not found.");
+}
+
+export function extractAtCoderStatement(): ExtractedAtCoderStatement {
+    const root = pickStatementRoot();
     const { timeLimit, memoryLimit } = extractLimits();
 
     let statement = "";
@@ -60,34 +82,40 @@ export function extractAtCoderStatement(): ExtractedAtCoderStatement {
     const sampleOutputs = new Map<number, string>();
     const sampleExplanations = new Map<number, string>();
 
-    const sections = Array.from(root.querySelectorAll("section"));
+    let sections = Array.from(root.querySelectorAll("section"));
+    if (sections.length === 0) {
+        sections = Array.from(root.querySelectorAll(".part"));
+    }
+
+    const statementParts: string[] = [];
 
     for (const section of sections) {
-        const heading = (section.querySelector("h3")?.textContent ?? "")
+        const rawHeading = (section.querySelector("h3")?.textContent ?? "")
             .replace(/\s+/g, " ")
             .trim();
+        const heading = normalizeFullWidthDigits(rawHeading);
 
-        if (/^Problem Statement$/i.test(heading)) {
-            statement = getSectionContent(section);
+        if (/^(Problem Statement|問題文)$/i.test(heading)) {
+            statementParts.push(getSectionContent(section));
             continue;
         }
 
-        if (/^Constraints$/i.test(heading)) {
+        if (/^(Constraints|制約)$/i.test(heading)) {
             constraints = getSectionContent(section);
             continue;
         }
 
-        if (/^Input$/i.test(heading)) {
+        if (/^(Input|入力|Input Format)$/i.test(heading)) {
             input = getSectionContent(section);
             continue;
         }
 
-        if (/^Output$/i.test(heading)) {
+        if (/^(Output|出力|Output Format)$/i.test(heading)) {
             output = getSectionContent(section);
             continue;
         }
 
-        const sampleInMatch = heading.match(/^Sample Input\s*(\d+)/i);
+        const sampleInMatch = heading.match(/^(?:Sample Input|入力例)\s*(\d+)/i);
         if (sampleInMatch) {
             const idx = Number(sampleInMatch[1]);
             const pre = section.querySelector("pre");
@@ -97,7 +125,7 @@ export function extractAtCoderStatement(): ExtractedAtCoderStatement {
             continue;
         }
 
-        const sampleOutMatch = heading.match(/^Sample Output\s*(\d+)/i);
+        const sampleOutMatch = heading.match(/^(?:Sample Output|出力例)\s*(\d+)/i);
         if (sampleOutMatch) {
             const idx = Number(sampleOutMatch[1]);
             const pre = section.querySelector("pre");
@@ -114,7 +142,23 @@ export function extractAtCoderStatement(): ExtractedAtCoderStatement {
             if (explanation) {
                 sampleExplanations.set(idx, explanation);
             }
+            continue;
         }
+
+        // Preserve extra legacy sections (e.g. Subtasks / Notes / 部分点)
+        if (/^(Notes?|部分点|解説|Score|配点)$/i.test(heading)) {
+            const extra = getSectionContent(section);
+            if (extra) {
+                statementParts.push(`### ${rawHeading}\n\n${extra}`);
+            }
+        }
+    }
+
+    statement = statementParts.filter(Boolean).join("\n\n");
+
+    // Final fallback if a legacy AtCoder page used non-standard section headers
+    if (!statement) {
+        statement = elementToCleanMarkdown(root, { wrapVarAsMath: true });
     }
 
     const indices = Array.from(sampleInputs.keys()).sort((a, b) => a - b);
