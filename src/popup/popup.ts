@@ -2,12 +2,18 @@ import {
     DEVVAULT_APP_BASE,
     type BackendStatusResponse,
     type ExtractProblemResponse,
-    type ImportProblemResponse
+    type ImportProblemResponse,
+    type QueueStateResponse
 } from "../shared/types";
 import type { ExtractedProblem } from "../shared/models/Problem";
 
 const statusBadge = document.getElementById("status-badge") as HTMLSpanElement;
 const statusText = document.getElementById("status-text") as HTMLSpanElement;
+const queuePanel = document.getElementById("queue-panel") as HTMLElement;
+const queueCounts = document.getElementById("queue-counts") as HTMLSpanElement;
+const queueCurrent = document.getElementById("queue-current") as HTMLParagraphElement;
+const queueProgressFill = document.getElementById("queue-progress-fill") as HTMLDivElement;
+const queueToggleBtn = document.getElementById("queue-toggle-btn") as HTMLButtonElement;
 const loadingView = document.getElementById("loading-view") as HTMLElement;
 const emptyView = document.getElementById("empty-view") as HTMLElement;
 const emptyMessage = document.getElementById("empty-message") as HTMLElement;
@@ -24,6 +30,7 @@ const feedback = document.getElementById("feedback") as HTMLDivElement;
 let currentProblem: ExtractedProblem | null = null;
 let importedProblemId: string | null = null;
 let backendOnline = false;
+let queueRunning = false;
 
 function setBackendStatus(online: boolean): void {
     backendOnline = online;
@@ -44,6 +51,54 @@ function showEmpty(message: string): void {
     problemView.classList.add("hidden");
     emptyMessage.textContent = message;
     emptyView.classList.remove("hidden");
+}
+
+function renderQueueState(state: QueueStateResponse | undefined): void {
+    if (!state?.ok || !state.summary || state.summary.total === 0) {
+        queuePanel.classList.add("hidden");
+        queueRunning = false;
+        return;
+    }
+
+    const { pending, downloading, done, failed, total } = state.summary;
+    queueRunning = state.running;
+    queuePanel.classList.remove("hidden");
+    queueCounts.textContent = `${done}/${total} done${failed > 0 ? ` · ${failed} failed` : ""}`;
+
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    queueProgressFill.style.width = `${pct}%`;
+
+    if (state.running && state.currentTitle) {
+        queueCurrent.textContent = `Fetching: ${state.currentTitle}`;
+        queueCurrent.classList.remove("hidden");
+    } else if (state.lastError) {
+        queueCurrent.textContent = state.lastError;
+        queueCurrent.classList.remove("hidden");
+    } else {
+        queueCurrent.classList.add("hidden");
+    }
+
+    if (state.running) {
+        queueToggleBtn.textContent = "Stop Batch Download";
+        queueToggleBtn.disabled = false;
+    } else if (pending + downloading > 0) {
+        queueToggleBtn.textContent = `Start Batch Download (${pending + downloading})`;
+        queueToggleBtn.disabled = !backendOnline;
+    } else {
+        queueToggleBtn.textContent = "All Queued Done";
+        queueToggleBtn.disabled = true;
+    }
+}
+
+async function pollQueueState(): Promise<void> {
+    try {
+        const state = (await chrome.runtime.sendMessage({
+            type: "GET_QUEUE_STATE"
+        })) as QueueStateResponse | undefined;
+        renderQueueState(state);
+    } catch {
+        // Ignore transient poll errors
+    }
 }
 
 function renderProblem(problem: ExtractedProblem): void {
@@ -91,7 +146,7 @@ async function checkStatus(): Promise<void> {
         if (!response?.online && currentProblem) {
             showFeedback(
                 response?.error ||
-                    "DevVault backend is offline. Run `npm run dev` inside E:\\DevVault\\backend.",
+                    "DevVault backend is offline. Run `npm start` inside E:\\DevVault.",
                 "error"
             );
         }
@@ -140,6 +195,18 @@ async function loadActiveTabProblem(): Promise<void> {
     }
 }
 
+queueToggleBtn.addEventListener("click", async () => {
+    if (queueRunning) {
+        await chrome.runtime.sendMessage({ type: "STOP_QUEUE" });
+        queueToggleBtn.textContent = "Stopping...";
+        queueToggleBtn.disabled = true;
+    } else {
+        await chrome.runtime.sendMessage({ type: "START_QUEUE" });
+        queueToggleBtn.textContent = "Stop Batch Download";
+    }
+    setTimeout(() => void pollQueueState(), 300);
+});
+
 importButton.addEventListener("click", async () => {
     if (!currentProblem) {
         return;
@@ -186,7 +253,8 @@ openButton.addEventListener("click", async () => {
 });
 
 async function init(): Promise<void> {
-    await Promise.all([loadActiveTabProblem(), checkStatus()]);
+    await Promise.all([loadActiveTabProblem(), checkStatus(), pollQueueState()]);
+    setInterval(() => void pollQueueState(), 1200);
 }
 
 void init();

@@ -19,6 +19,20 @@
         </span>
       </header>
 
+      <section id="queue-panel" class="panel queue-panel hidden">
+        <div class="meta-row" style="margin-bottom: 4px">
+          <span class="provider-badge">Offline Queue</span>
+          <span id="queue-counts" class="muted"></span>
+        </div>
+        <p id="queue-current" class="muted queue-current hidden"></p>
+        <div class="queue-progress-track">
+          <div id="queue-progress-fill" class="queue-progress-fill"></div>
+        </div>
+        <button id="queue-toggle-btn" class="btn-secondary" type="button" style="margin-top: 8px">
+          Start Batch Download
+        </button>
+      </section>
+
       <section id="loading-view" class="panel muted">
         Inspecting current tab...
       </section>

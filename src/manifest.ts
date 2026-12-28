@@ -5,7 +5,7 @@ const manifest: ManifestV3Export = {
 
     name: "DevVault Companion",
 
-    version: "0.3.0",
+    version: "0.4.0",
 
     description: "Bridge between DevVault and competitive programming websites.",
 

@@ -1,12 +1,15 @@
 import type { ExtractedProblem } from "./models/Problem";
 
 export const DEVVAULT_API_BASE = "http://127.0.0.1:3000";
-export const DEVVAULT_APP_BASE = "http://localhost:5173";
+export const DEVVAULT_APP_BASE = "http://127.0.0.1:3000";
 
 export type ExtensionMessage =
     | { type: "GET_EXTRACTED_PROBLEM" }
     | { type: "CHECK_DEVVAULT_STATUS" }
-    | { type: "IMPORT_PROBLEM"; problem: ExtractedProblem };
+    | { type: "IMPORT_PROBLEM"; problem: ExtractedProblem }
+    | { type: "GET_QUEUE_STATE" }
+    | { type: "START_QUEUE" }
+    | { type: "STOP_QUEUE" };
 
 export interface ExtractProblemResponse {
     ok: boolean;
@@ -34,4 +37,20 @@ export interface ImportProblemResponse {
     message?: string;
     problem?: ImportedProblemRecord;
     error?: string;
+}
+
+export interface QueueSummary {
+    pending: number;
+    downloading: number;
+    done: number;
+    failed: number;
+    total: number;
+}
+
+export interface QueueStateResponse {
+    ok: boolean;
+    running: boolean;
+    currentTitle?: string;
+    lastError?: string;
+    summary?: QueueSummary;
 }
