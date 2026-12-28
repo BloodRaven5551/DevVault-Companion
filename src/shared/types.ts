@@ -9,7 +9,25 @@ export type ExtensionMessage =
     | { type: "IMPORT_PROBLEM"; problem: ExtractedProblem }
     | { type: "GET_QUEUE_STATE" }
     | { type: "START_QUEUE" }
-    | { type: "STOP_QUEUE" };
+    | { type: "STOP_QUEUE" }
+    | { type: "GET_PENDING_SUBMIT" }
+    | { type: "CLEAR_PENDING_SUBMIT" }
+    | { type: "SCHEDULE_VERDICT_SYNC" };
+
+export interface PendingSubmitPayload {
+    problemId: string;
+    provider: string;
+    providerProblemId: string;
+    submitUrl: string;
+    language: string;
+    code: string;
+    createdAt: string;
+}
+
+export interface PendingSubmitResponse {
+    ok: boolean;
+    handoff?: PendingSubmitPayload | null;
+}
 
 export interface ExtractProblemResponse {
     ok: boolean;

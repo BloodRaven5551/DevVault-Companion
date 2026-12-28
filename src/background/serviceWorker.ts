@@ -292,6 +292,43 @@ chrome.runtime.onMessage.addListener(
             return false;
         }
 
+        if (message.type === "GET_PENDING_SUBMIT") {
+            void fetch(`${DEVVAULT_API_BASE}/api/sync/submit-queue`, {
+                method: "GET",
+                signal: AbortSignal.timeout(3000)
+            })
+                .then(async (res) => {
+                    if (!res.ok) return { ok: false, handoff: null };
+                    const data = (await res.json()) as { handoff: unknown };
+                    return { ok: true, handoff: data.handoff };
+                })
+                .catch(() => ({ ok: false, handoff: null }))
+                .then(sendResponse);
+            return true;
+        }
+
+        if (message.type === "CLEAR_PENDING_SUBMIT") {
+            void fetch(`${DEVVAULT_API_BASE}/api/sync/submit-queue`, {
+                method: "DELETE",
+                signal: AbortSignal.timeout(3000)
+            })
+                .then(() => sendResponse({ ok: true }))
+                .catch(() => sendResponse({ ok: false }));
+            return true;
+        }
+
+        if (message.type === "SCHEDULE_VERDICT_SYNC") {
+            setTimeout(() => {
+                void fetch(`${DEVVAULT_API_BASE}/api/sync/all`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({})
+                }).catch(() => {});
+            }, 12000);
+            sendResponse({ ok: true });
+            return false;
+        }
+
         return false;
     }
 );
