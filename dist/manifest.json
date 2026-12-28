@@ -20,7 +20,7 @@
   "content_scripts": [
     {
       "js": [
-        "assets/index.ts-loader-DwGngzvQ.js"
+        "assets/index.ts-loader-DwslMjLB.js"
       ],
       "matches": [
         "https://codeforces.com/problemset/problem/*",
@@ -36,7 +36,7 @@
       ],
       "resources": [
         "assets/rolldown-runtime-Czjbc987.js",
-        "assets/index.ts-XUb7O83U.js"
+        "assets/index.ts-Cw1Ddv58.js"
       ],
       "use_dynamic_url": false
     }

@@ -1,7 +1,10 @@
 export interface ProblemMetadata {
-    contestId: number;
-
-    problemIndex: string;
-
+    provider: string;
+    providerProblemId: string;
+    contestId?: number;
+    problemIndex?: string;
     title: string;
+    url: string;
+    tags?: string[];
+    rating?: number;
 }

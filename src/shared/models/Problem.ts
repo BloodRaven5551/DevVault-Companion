@@ -6,6 +6,13 @@ export interface Example {
     explanation?: string;
 }
 
-export interface Problem extends ProblemMetadata {
+export interface ExtractedProblem extends ProblemMetadata {
+    timeLimit?: string;
+    memoryLimit?: string;
     statement: string;
+    input?: string;
+    output?: string;
+    examples: Example[];
+    constraints?: string;
+    note?: string;
 }
