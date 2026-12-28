@@ -1,5 +1,8 @@
 import type { Example } from "../../shared/models/Problem";
-import { elementToCleanMarkdown, extractPreText } from "./domToMarkdown";
+import {
+    elementToCleanMarkdown,
+    extractPreText
+} from "../../shared/domToMarkdown";
 
 export interface ExtractedStatement {
     timeLimit?: string;

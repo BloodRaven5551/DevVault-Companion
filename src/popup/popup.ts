@@ -127,7 +127,7 @@ async function loadActiveTabProblem(): Promise<void> {
         if (!response?.ok || !response.problem) {
             showEmpty(
                 response?.error ||
-                    "Open a Codeforces problem page to import it into DevVault."
+                    "Open a Codeforces or AtCoder problem page to import it into DevVault."
             );
             return;
         }
@@ -135,7 +135,7 @@ async function loadActiveTabProblem(): Promise<void> {
         renderProblem(response.problem);
     } catch {
         showEmpty(
-            "Open a Codeforces problem page (or refresh it after reloading the extension)."
+            "Open a Codeforces or AtCoder problem page (or refresh it after reloading the extension)."
         );
     }
 }

@@ -4,11 +4,13 @@ Browser extension (Chrome Manifest V3) that bridges competitive programming webs
 
 ## Current Features
 
-- Supports Codeforces problem pages:
+- Supports **Codeforces** problem pages:
   - `/problemset/problem/<contestId>/<index>`
   - `/contest/<contestId>/problem/<index>`
   - `/group/<groupId>/contest/<contestId>/problem/<index>`
   - `/gym/<contestId>/problem/<index>`
+- Supports **AtCoder** task pages:
+  - `https://atcoder.jp/contests/<contestId>/tasks/<taskId>`
 - Extracts a structured `ExtractedProblem` object:
   - Metadata: `provider`, `providerProblemId`, `contestId`, `problemIndex`, `title`, `url`, `tags`, `rating`
   - Limits: `timeLimit`, `memoryLimit`

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DevVault Companion",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Bridge between DevVault and competitive programming websites.",
   "permissions": [
     "storage",
@@ -21,19 +21,21 @@
   "content_scripts": [
     {
       "js": [
-        "assets/index.ts-loader-CCHI_5H2.js"
+        "assets/index.ts-loader-BYBMc_yK.js"
       ],
       "matches": [
         "https://codeforces.com/problemset/problem/*",
         "https://codeforces.com/contest/*/problem/*",
         "https://codeforces.com/group/*/contest/*/problem/*",
-        "https://codeforces.com/gym/*/problem/*"
+        "https://codeforces.com/gym/*/problem/*",
+        "https://atcoder.jp/contests/*/tasks/*"
       ]
     }
   ],
   "web_accessible_resources": [
     {
       "matches": [
+        "https://atcoder.jp/*",
         "https://codeforces.com/*",
         "https://codeforces.com/*",
         "https://codeforces.com/*",
@@ -41,7 +43,7 @@
       ],
       "resources": [
         "assets/rolldown-runtime-Czjbc987.js",
-        "assets/index.ts-BuJP1GVt.js"
+        "assets/index.ts-CcZ-ngAg.js"
       ],
       "use_dynamic_url": false
     }

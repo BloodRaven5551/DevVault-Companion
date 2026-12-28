@@ -5,8 +5,13 @@ const SKIP_CLASSES = [
     "MathJax_SVG",
     "MathJax_SVG_Display",
     "input-output-copier",
+    "btn-copy",
     "section-title"
 ];
+
+export interface MarkdownOptions {
+    wrapVarAsMath?: boolean;
+}
 
 function shouldSkipElement(element: Element): boolean {
     const tag = element.tagName.toLowerCase();
@@ -43,7 +48,11 @@ function resolveUrl(rawUrl: string | null): string {
     }
 }
 
-function renderList(listElement: Element, ordered: boolean): string {
+function renderList(
+    listElement: Element,
+    ordered: boolean,
+    options: MarkdownOptions
+): string {
     const items = Array.from(listElement.children).filter(
         (child) => child.tagName.toLowerCase() === "li"
     );
@@ -51,7 +60,7 @@ function renderList(listElement: Element, ordered: boolean): string {
     return items
         .map((item, index) => {
             const prefix = ordered ? `${index + 1}. ` : "- ";
-            const body = nodesToMarkdown(Array.from(item.childNodes))
+            const body = nodesToMarkdown(Array.from(item.childNodes), options)
                 .replace(/\n{3,}/g, "\n\n")
                 .trim()
                 .replace(/\n/g, "\n   ");
@@ -60,10 +69,10 @@ function renderList(listElement: Element, ordered: boolean): string {
         .join("\n");
 }
 
-function renderTable(tableElement: Element): string {
+function renderTable(tableElement: Element, options: MarkdownOptions): string {
     const rows = Array.from(tableElement.querySelectorAll("tr")).map((row) =>
         Array.from(row.children).map((cell) =>
-            nodesToMarkdown(Array.from(cell.childNodes))
+            nodesToMarkdown(Array.from(cell.childNodes), options)
                 .replace(/\s+/g, " ")
                 .trim()
         )
@@ -83,7 +92,7 @@ function renderTable(tableElement: Element): string {
     return lines.join("\n");
 }
 
-function elementToMarkdown(element: Element): string {
+function elementToMarkdown(element: Element, options: MarkdownOptions): string {
     if (shouldSkipElement(element)) {
         return "";
     }
@@ -114,6 +123,17 @@ function elementToMarkdown(element: Element): string {
         return element.textContent ?? "";
     }
 
+    if (tag === "var" && options.wrapVarAsMath) {
+        if (element.querySelector('script[type^="math/tex"], mjx-container')) {
+            return nodesToMarkdown(Array.from(element.childNodes), options);
+        }
+        const tex = (element.textContent ?? "").trim();
+        if (!tex) {
+            return "";
+        }
+        return tex.includes("$") ? tex : `$${tex}$`;
+    }
+
     if (tag === "br") {
         return "\n";
     }
@@ -130,18 +150,18 @@ function elementToMarkdown(element: Element): string {
     }
 
     if (tag === "ul") {
-        return `\n\n${renderList(element, false)}\n\n`;
+        return `\n\n${renderList(element, false, options)}\n\n`;
     }
 
     if (tag === "ol") {
-        return `\n\n${renderList(element, true)}\n\n`;
+        return `\n\n${renderList(element, true, options)}\n\n`;
     }
 
     if (tag === "table") {
-        return `\n\n${renderTable(element)}\n\n`;
+        return `\n\n${renderTable(element, options)}\n\n`;
     }
 
-    const inner = nodesToMarkdown(Array.from(element.childNodes));
+    const inner = nodesToMarkdown(Array.from(element.childNodes), options);
 
     if (tag === "p" || tag === "div" || tag === "center") {
         const trimmed = inner.trim();
@@ -226,7 +246,10 @@ function elementToMarkdown(element: Element): string {
     return inner;
 }
 
-function nodesToMarkdown(nodes: ChildNode[]): string {
+function nodesToMarkdown(
+    nodes: ChildNode[],
+    options: MarkdownOptions
+): string {
     return nodes
         .map((node) => {
             if (node.nodeType === Node.TEXT_NODE) {
@@ -235,19 +258,22 @@ function nodesToMarkdown(nodes: ChildNode[]): string {
                 return normalizeRawTexDelimiters(collapsed);
             }
             if (node.nodeType === Node.ELEMENT_NODE) {
-                return elementToMarkdown(node as Element);
+                return elementToMarkdown(node as Element, options);
             }
             return "";
         })
         .join("");
 }
 
-export function elementToCleanMarkdown(element: Element | null): string {
+export function elementToCleanMarkdown(
+    element: Element | null,
+    options: MarkdownOptions = {}
+): string {
     if (!element) {
         return "";
     }
 
-    return nodesToMarkdown(Array.from(element.childNodes))
+    return nodesToMarkdown(Array.from(element.childNodes), options)
         .replace(/[ \t]+\n/g, "\n")
         .replace(/\n[ \t]+/g, "\n")
         .replace(/[ \t]{2,}/g, " ")

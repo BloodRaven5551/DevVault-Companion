@@ -4,6 +4,7 @@ import type {
     ExtractProblemResponse
 } from "../shared/types";
 import { CodeforcesProvider } from "../providers/codeforces";
+import { AtCoderProvider } from "../providers/atcoder";
 
 console.log("[DevVault] Content script loaded.");
 
@@ -11,6 +12,8 @@ function createProvider(hostname: string): Provider | null {
     switch (hostname) {
         case "codeforces.com":
             return new CodeforcesProvider();
+        case "atcoder.jp":
+            return new AtCoderProvider();
         default:
             console.log("[DevVault] Unsupported website:", hostname);
             return null;

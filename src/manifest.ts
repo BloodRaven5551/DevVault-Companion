@@ -5,7 +5,7 @@ const manifest: ManifestV3Export = {
 
     name: "DevVault Companion",
 
-    version: "0.2.0",
+    version: "0.3.0",
 
     description: "Bridge between DevVault and competitive programming websites.",
 
@@ -34,7 +34,8 @@ const manifest: ManifestV3Export = {
                 "https://codeforces.com/problemset/problem/*",
                 "https://codeforces.com/contest/*/problem/*",
                 "https://codeforces.com/group/*/contest/*/problem/*",
-                "https://codeforces.com/gym/*/problem/*"
+                "https://codeforces.com/gym/*/problem/*",
+                "https://atcoder.jp/contests/*/tasks/*"
             ],
 
             js: [

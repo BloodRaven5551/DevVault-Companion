@@ -5,6 +5,8 @@ All notable changes to DevVault Companion will be documented here.
 ## [Unreleased]
 
 ### Added
+- Added `AtCoderProvider` (`src/providers/atcoder/`) supporting `atcoder.jp/contests/*/tasks/*` including `<var>` math wrapping, constraints, sample tests, and sample explanations.
+- Moved `domToMarkdown.ts` to `src/shared/domToMarkdown.ts` so Codeforces and AtCoder share one Markdown + LaTeX engine (added `btn-copy` skip and optional `wrapVarAsMath`).
 - Background service worker bridge checking DevVault backend status and sending `POST /api/problems/import` requests to `http://127.0.0.1:3000`.
 - Typed extension message contracts in `src/shared/types.ts`.
 - On-demand `GET_EXTRACTED_PROBLEM` listener in content script.
