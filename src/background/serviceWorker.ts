@@ -22,6 +22,41 @@ let queueRunning = false;
 let stopRequested = false;
 let currentTitle: string | undefined;
 let lastError: string | undefined;
+const QUEUE_ALARM_NAME = "devvault-queue-watcher";
+
+function ensureQueueWatcher(): void {
+    chrome.alarms.create(QUEUE_ALARM_NAME, { periodInMinutes: 0.5 });
+}
+
+async function autoCheckAndRunQueue(): Promise<void> {
+    if (queueRunning || stopRequested) return;
+    const state = await fetchQueueSummary();
+    if (
+        state.ok &&
+        state.summary &&
+        state.summary.pending + state.summary.downloading > 0
+    ) {
+        void runQueueLoop();
+    }
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+    ensureQueueWatcher();
+});
+
+chrome.runtime.onStartup.addListener(() => {
+    ensureQueueWatcher();
+    void autoCheckAndRunQueue();
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === QUEUE_ALARM_NAME) {
+        stopRequested = false;
+        void autoCheckAndRunQueue();
+    }
+});
+
+ensureQueueWatcher();
 
 function delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -276,7 +311,18 @@ chrome.runtime.onMessage.addListener(
         }
 
         if (message.type === "GET_QUEUE_STATE") {
-            void fetchQueueSummary().then(sendResponse);
+            void fetchQueueSummary().then((state) => {
+                if (
+                    !queueRunning &&
+                    !stopRequested &&
+                    state.ok &&
+                    state.summary &&
+                    state.summary.pending > 0
+                ) {
+                    void runQueueLoop();
+                }
+                sendResponse(state);
+            });
             return true;
         }
 
